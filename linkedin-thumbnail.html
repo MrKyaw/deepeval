@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LinkedIn Thumbnail</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #0d0d0d; }
+  .canvas {
+    width: 1200px;
+    height: 627px;
+    position: relative;
+    background:
+      radial-gradient(ellipse 900px 600px at 85% 20%, rgba(198, 255, 0, 0.07), transparent 60%),
+      radial-gradient(ellipse 800px 500px at 10% 100%, rgba(45, 212, 191, 0.06), transparent 60%),
+      linear-gradient(135deg, #101010 0%, #161616 50%, #0c0c0c 100%);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #f2f2ee;
+    overflow: hidden;
+  }
+  /* faint circuit / neural lattice on right */
+  .lattice {
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 560px;
+    height: 720px;
+    opacity: 0.5;
+  }
+  .lattice line { stroke: rgba(198, 255, 0, 0.22); stroke-width: 1; }
+  .lattice circle { fill: #0d0d0d; stroke: rgba(198, 255, 0, 0.45); stroke-width: 1.2; }
+  .lattice circle.teal { stroke: rgba(45, 212, 191, 0.4); }
+  .topbar {
+    position: absolute;
+    top: 44px;
+    left: 64px;
+    right: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .klogo {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: #0d0d0d;
+    border: 1.5px solid #f2f2ee;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 24px; color: #c6ff00;
+    font-family: Georgia, serif;
+  }
+  .brandname {
+    font-size: 20px;
+    letter-spacing: 4px;
+    font-weight: 700;
+    color: #f2f2ee;
+  }
+  .tagline {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: #9a9a92;
+    text-transform: uppercase;
+  }
+  .hero {
+    position: absolute;
+    left: 64px;
+    top: 168px;
+    width: 780px;
+  }
+  .hero .line1 {
+    font-size: 76px;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -2px;
+  }
+  .hero .line2 {
+    font-size: 76px;
+    line-height: 1.04;
+    letter-spacing: -1px;
+  }
+  .hero .line2 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 500;
+    color: #c6ff00;
+    letter-spacing: 0;
+  }
+  .hero .line2 .impact { font-weight: 800; color: #f2f2ee; }
+  .sub {
+    position: absolute;
+    left: 64px;
+    top: 420px;
+    width: 700px;
+    font-size: 23px;
+    line-height: 1.5;
+    color: #b9b9b0;
+  }
+  .sub strong { color: #f2f2ee; font-weight: 600; }
+  .chips {
+    position: absolute;
+    left: 64px;
+    bottom: 54px;
+    display: flex;
+    gap: 12px;
+  }
+  .chip {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13.5px;
+    letter-spacing: 1.5px;
+    padding: 9px 18px;
+    border: 1px solid rgba(242, 242, 238, 0.28);
+    border-radius: 999px;
+    color: #d8d8d0;
+    white-space: nowrap;
+  }
+  .chip.accent { border-color: rgba(198, 255, 0, 0.55); color: #c6ff00; }
+  .url {
+    position: absolute;
+    right: 64px;
+    bottom: 60px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #9a9a92;
+  }
+  .url b { color: #f2f2ee; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="canvas" id="canvas">
+  <svg class="lattice" viewBox="0 0 560 720" xmlns="http://www.w3.org/2000/svg">
+    <line x1="120" y1="80" x2="320" y2="200"/>
+    <line x1="320" y1="200" x2="200" y2="360"/>
+    <line x1="320" y1="200" x2="480" y2="140"/>
+    <line x1="200" y1="360" x2="380" y2="480"/>
+    <line x1="480" y1="140" x2="440" y2="340"/>
+    <line x1="380" y1="480" x2="440" y2="340"/>
+    <line x1="200" y1="360" x2="60" y2="520"/>
+    <line x1="380" y1="480" x2="300" y2="640"/>
+    <line x1="440" y1="340" x2="520" y2="560"/>
+    <line x1="300" y1="640" x2="520" y2="560"/>
+    <line x1="60" y1="520" x2="300" y2="640"/>
+    <circle cx="120" cy="80" r="7"/>
+    <circle cx="320" cy="200" r="9"/>
+    <circle cx="200" cy="360" r="7"/>
+    <circle cx="480" cy="140" r="6" class="teal"/>
+    <circle cx="380" cy="480" r="8"/>
+    <circle cx="440" cy="340" r="7" class="teal"/>
+    <circle cx="60" cy="520" r="6"/>
+    <circle cx="300" cy="640" r="7"/>
+    <circle cx="520" cy="560" r="6" class="teal"/>
+  </svg>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="klogo">K</div>
+      <div class="brandname">PRIME</div>
+    </div>
+    <div class="tagline">AI / ML / OPS Architect</div>
+  </div>
+
+  <div class="hero">
+    <div class="line1">Intelligence,</div>
+    <div class="line2"><em>engineered</em> <span class="impact">for impact.</span></div>
+  </div>
+
+  <div class="sub">
+    Production AI systems — <strong>agentic workflows, RAG, MLOps</strong> — with the evaluation,
+    observability &amp; governance enterprises need to trust them.
+  </div>
+
+  <div class="chips">
+    <div class="chip accent">AGENTIC AI</div>
+    <div class="chip">RAG</div>
+    <div class="chip">MLOPS</div>
+    <div class="chip">GOVERNANCE</div>
+  </div>
+
+  <div class="url"><b>kyawkyawoo.vercel.app</b></div>
+</div>
+</body>
+</html>

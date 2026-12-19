@@ -107,7 +107,10 @@ def turn_mcp_interaction_text(turn) -> str:
     for tool in turn._mcp_tool_calls:
         if isinstance(tool, MCPToolCall):
             args = tool.args
-            result = tool.result.structuredContent["result"]
+            structured = getattr(tool.result, "structured_content", None)
+            if structured is None:
+                structured = tool.result.structuredContent
+            result = structured["result"]
         else:
             args = tool.input_parameters
             result = tool.output
