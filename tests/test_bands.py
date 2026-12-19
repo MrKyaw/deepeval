@@ -17,11 +17,15 @@ from detect_bands import (  # noqa: E402
 
 def test_classify_zscore_tiers():
     assert classify_zscore(0.05, 0.05, 0.01) == 0
-    assert classify_zscore(0.04, 0.05, 0.01) == 0  # below mean: direction upper only
+    assert (
+        classify_zscore(0.04, 0.05, 0.01) == 0
+    )  # below mean: direction upper only
     assert classify_zscore(0.065, 0.05, 0.01) == 1
     assert classify_zscore(0.075, 0.05, 0.01) == 2
     assert classify_zscore(0.09, 0.05, 0.01) == 3
-    assert classify_zscore(0.06, 0.05, 0.0) == 3  # zero-variance baseline: any rise is anomalous
+    assert (
+        classify_zscore(0.06, 0.05, 0.0) == 3
+    )  # zero-variance baseline: any rise is anomalous
 
 
 def test_evaluate_series_insufficient_and_spike():
@@ -44,9 +48,21 @@ def test_daily_failure_rates_buckets():
 
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     runs = [
-        {"status": "completed", "conclusion": "success", "run_started_at": f"{today}T01:00:00Z"},
-        {"status": "completed", "conclusion": "failure", "run_started_at": f"{today}T02:00:00Z"},
-        {"status": "in_progress", "conclusion": None, "run_started_at": f"{today}T03:00:00Z"},
+        {
+            "status": "completed",
+            "conclusion": "success",
+            "run_started_at": f"{today}T01:00:00Z",
+        },
+        {
+            "status": "completed",
+            "conclusion": "failure",
+            "run_started_at": f"{today}T02:00:00Z",
+        },
+        {
+            "status": "in_progress",
+            "conclusion": None,
+            "run_started_at": f"{today}T03:00:00Z",
+        },
     ]
     rates = daily_failure_rates(runs, days=2)
     assert rates[-1] == 0.5

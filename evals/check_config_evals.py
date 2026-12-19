@@ -3,6 +3,7 @@
 Verifies pilot config invariants: required SDLC files exist and the
 control-band detector classifies known series correctly. Exit 1 on any
 failure so CI gates config regressions (playbook Stage 4)."""
+
 import json
 import sys
 from pathlib import Path
@@ -20,7 +21,9 @@ def main() -> int:
         if case["check"] == "files_exist":
             missing = [f for f in case["files"] if not (ROOT / f).exists()]
             ok = not missing
-            detail = "missing: " + ",".join(missing) if missing else "all present"
+            detail = (
+                "missing: " + ",".join(missing) if missing else "all present"
+            )
         elif case["check"] == "detector":
             got = evaluate_series(case["series"])["tier"]
             ok = got == case["expect_tier"]

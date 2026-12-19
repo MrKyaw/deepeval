@@ -70,9 +70,17 @@ def evaluate_series(values: list[float], minimum_samples: int = 7) -> dict:
 
 
 def evaluate_consecutive(failures: int) -> dict:
-    tier = 3 if failures >= 3 else 2 if failures == 2 else 1 if failures == 1 else 0
+    tier = (
+        3
+        if failures >= 3
+        else 2 if failures == 2 else 1 if failures == 1 else 0
+    )
     actions = {0: "log", 1: "log", 2: "diagnose", 3: "propose_remediation"}
-    return {"tier": tier, "action": actions[tier], "consecutive_failures": failures}
+    return {
+        "tier": tier,
+        "action": actions[tier],
+        "consecutive_failures": failures,
+    }
 
 
 def daily_failure_rates(runs: list[dict], days: int = 30) -> list[float]:
@@ -87,7 +95,8 @@ def daily_failure_rates(runs: list[dict], days: int = 30) -> list[float]:
         total, failed = buckets.get(stamp, (0, 0))
         buckets[stamp] = (
             total + 1,
-            failed + (1 if run.get("conclusion") not in (None, "success") else 0),
+            failed
+            + (1 if run.get("conclusion") not in (None, "success") else 0),
         )
     today = datetime.now(UTC).date()
     rates = []
@@ -116,18 +125,26 @@ def fetch_github_series(repo: str, workflow: str, token: str) -> list[float]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate control bands (bands.yaml)")
+    parser = argparse.ArgumentParser(
+        description="Evaluate control bands (bands.yaml)"
+    )
     parser.add_argument("--config", default="bands.yaml")
     parser.add_argument(
-        "--series-file", help="JSON list of daily values for the first zscore metric"
+        "--series-file",
+        help="JSON list of daily values for the first zscore metric",
     )
     parser.add_argument(
-        "--fetch-github", action="store_true", help="Fetch CI failure rates via GitHub API"
+        "--fetch-github",
+        action="store_true",
+        help="Fetch CI failure rates via GitHub API",
     )
     parser.add_argument(
-        "--health-url", help="Probe this URL once and report a single-probe finding"
+        "--health-url",
+        help="Probe this URL once and report a single-probe finding",
     )
-    parser.add_argument("--output", help="Write JSON report to this path as well as stdout")
+    parser.add_argument(
+        "--output", help="Write JSON report to this path as well as stdout"
+    )
     args = parser.parse_args(argv)
 
     config = yaml.safe_load(Path(args.config).read_text()) or {}
@@ -135,31 +152,43 @@ def main(argv: list[str] | None = None) -> int:
     for metric in config.get("metrics") or []:
         name = metric.get("name")
         rules = (metric.get("detection") or {}).get("rules")
-        minimum = int((metric.get("baseline") or {}).get("minimum_samples") or 7)
+        minimum = int(
+            (metric.get("baseline") or {}).get("minimum_samples") or 7
+        )
         if rules == "zscore":
             if args.fetch_github:
                 import os as _os
 
-                workflow = (metric.get("source_detail") or {}).get("workflow") or "test.yml"
+                workflow = (metric.get("source_detail") or {}).get(
+                    "workflow"
+                ) or "test.yml"
                 series = fetch_github_series(
                     _os.environ.get("GITHUB_REPOSITORY", ""),
                     workflow,
                     _os.environ.get("GITHUB_TOKEN", ""),
                 )
             elif args.series_file:
-                series = [float(v) for v in json.loads(Path(args.series_file).read_text())]
+                series = [
+                    float(v)
+                    for v in json.loads(Path(args.series_file).read_text())
+                ]
             else:
                 continue
             result = evaluate_series(series, minimum_samples=minimum)
             findings.append({"metric": name, **result})
         elif rules == "consecutive_failures" and args.health_url:
             try:
-                with urllib.request.urlopen(args.health_url, timeout=10) as response:
+                with urllib.request.urlopen(
+                    args.health_url, timeout=10
+                ) as response:
                     failures = 0 if response.status == 200 else 1
             except Exception:
                 failures = 1
             findings.append({"metric": name, **evaluate_consecutive(failures)})
-    report = {"generated_at": datetime.now(UTC).isoformat(), "findings": findings}
+    report = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "findings": findings,
+    }
     text = json.dumps(report, indent=2)
     print(text)
     if args.output:
