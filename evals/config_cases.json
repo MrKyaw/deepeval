@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "name": "config-files-present",
+      "check": "files_exist",
+      "files": [
+        "intent.md",
+        "spec.md",
+        "plan.md",
+        "REVIEW.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "bands.yaml",
+        ".claude/settings.json"
+      ]
+    },
+    {
+      "name": "bands-detector-tiers",
+      "check": "detector",
+      "series": [
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.5
+      ],
+      "expect_tier": 3
+    }
+  ]
+}

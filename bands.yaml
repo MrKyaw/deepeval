@@ -1,0 +1,27 @@
+# Control bands v1 (Stage 6 — Maintain). Deterministic detection only;
+# no LLM judgement in thresholds. Starting values per the master prompt
+# example — tune from observed baselines, record changes in git history.
+version: 1
+metrics:
+  - name: ci_failure_rate
+    source: github_actions
+    source_detail: {workflow: test_core.yml}
+    description: Share of failed completed runs of the core CI workflow per UTC day.
+    baseline:
+      type: rolling
+      window_days: 30
+      method: mean_stddev
+      minimum_samples: 7
+    detection:
+      direction: upper
+      rules: zscore
+    tiers:
+      1sigma: {action: log}
+      2sigma: {action: diagnose, permissions: read_only}
+      3sigma:
+        action: propose_remediation
+        allowed_routes: [pull_request, preapproved_runbook]
+    governance:
+      production_changes: approval_required
+      cooldown: 30m
+      audit_required: true
